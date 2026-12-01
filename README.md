@@ -8,7 +8,7 @@ La version précédente (Sérum Glow Vitamine C) est gardée dans `../archives/a
 
 ⚠️ Les médias actuels (`media/`) proviennent du site de la marque d'origine. À remplacer par tes propres photos et vidéos dès que possible (risque de retrait du site ou des pubs).
 
-En ligne : https://aurabl.netlify.app/ (déployé par Netlify depuis le dépôt GitHub `aurabloom`).
+En ligne : https://aurabloom.peaudor.workers.dev/ (Cloudflare, déployé depuis le dépôt GitHub `aurabloom`). L'ancienne adresse https://aurabl.netlify.app/ redirige vers Cloudflare (`netlify.toml`).
 
 ## Tester sur ton ordinateur
 
@@ -28,8 +28,19 @@ Puis ouvre http://localhost:8000. En local, l'envoi affiche une erreur tant que 
 
 - **Quand tu changes un prix ou ajoutes un produit :** change aussi `CATALOGUE` dans le script et redéploie-le. Sinon les commandes de cette offre sont refusées.
 - **Redéployer sans changer d'adresse :** Apps Script > Déployer > Gérer les déploiements > crayon > Version : « Nouvelle version » > Déployer.
-- **Limites :** `MAX_PAR_NUMERO` (3 par numéro sur 10 minutes) et `MAX_PAR_HEURE` (60 par heure, avec une alerte Telegram). Remonte-les si tes ventes s'en approchent.
+- **Limites :** `MAX_PAR_NUMERO` (3 par numéro sur 10 minutes) et `MAX_PAR_HEURE` (60 par heure : au-delà, les commandes arrivent avec le Statut « À vérifier », sans notification, et une seule alerte Telegram est envoyée) et `MAX_ABSOLU_HEURE` (500 par heure, au-delà refus). Remonte-les si tes ventes s'en approchent.
 - **Site :** `_headers` ajoute les protections du navigateur. Ajoute dans `connect-src` ou `script-src` tout nouveau service externe, sinon il sera bloqué. `.assetsignore` empêche de servir le README, le script et le dossier `.git`.
+
+## Anti-robot Cloudflare Turnstile (10 minutes, gratuit)
+
+Invisible pour la cliente, sauf en cas de doute. Si Turnstile ne charge pas (réseau lent), la commande part quand même au bout de 4 secondes et arrive avec le Statut « À vérifier » (note « Anti-robot non validé »), sans notification. Au-delà de 100 commandes non validées par heure, le script refuse. Une alerte Telegram part dès 10 non validées dans l'heure.
+
+1. Cloudflare > Turnstile > Ajouter un widget. Nom : Aurabloom. Nom d'hôte : `aurabloom.peaudor.workers.dev`. Mode : Géré (Managed).
+2. Copie la **clé du site** dans `turnstileSiteKey` du bloc CONFIG des 3 pages (`index.html`, `huile/`, `savon/`).
+3. Copie la **clé secrète** dans Apps Script > Paramètres du projet > Propriétés du script, clé `TURNSTILE_SECRET`. Jamais dans le code.
+4. Déploie le script en « Nouvelle version », puis mets les pages en ligne.
+
+Ordre important : le script d'abord, les pages ensuite. Sans clé secrète, le script ignore l'anti-robot. Sans clé du site, les pages n'envoient pas de jeton.
 
 ## Tout se règle dans le bloc CONFIG (bas de chaque page)
 
@@ -68,7 +79,7 @@ Les autres textes (titre, accroche, atouts, fenêtre de commande, boutons) sont 
 
 Le token ne doit jamais être collé dans le code ni partagé : ce fichier est public sur GitHub. Si tu le perds ou le partages par erreur, envoie `/revoke` à @BotFather pour en générer un nouveau.
 
-Chaque commande crée une ligne avec une colonne Statut (Nouvelle, Confirmée, Expédiée, Livrée, Refusée, Annulée, Injoignable) et la source de la pub (`utm_source`).
+Chaque commande crée une ligne avec une colonne Statut (Nouvelle, À vérifier, Confirmée, Expédiée, Livrée, Refusée, Annulée, Injoignable) et la source de la pub (`utm_source`).
 
 ## Netlify Forms (sauvegarde)
 

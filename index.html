@@ -126,6 +126,7 @@ button,input,select{font:inherit;color:inherit}
 .fld.bad .err{display:block}
 .row2{display:grid;grid-template-columns:1fr;gap:0 12px}
 .hp{display:none}
+.cf-ts{display:flex;justify-content:center;margin:12px 0 0}.cf-ts:empty{display:none}
 .recap{border-top:1px dashed #D8C3A8;margin-top:6px;padding-top:14px;font-size:15px}
 .recap div{display:flex;justify-content:space-between;gap:12px;margin-bottom:6px;color:var(--ink2)}
 .recap .total{color:var(--ink);font-weight:800;font-size:17px;margin-top:10px}
@@ -418,6 +419,7 @@ html.lock,html.lock body{overflow:hidden}
               <div class="total"><span>À payer à la livraison</span><b id="rTotal">9 900 FCFA</b></div>
             </div>
 
+            <div class="cf-ts" id="cfTs"></div>
             <button class="cta" type="submit" id="cta">
               Validez ma commande
             </button>
@@ -587,6 +589,10 @@ var CONFIG = {
   // Pour le changer, remplace 641267231920493 aux 2 endroits du bloc « Meta Pixel Code ».
   // Pixel TikTok : laisse vide tant que tu ne l'as pas.
   tiktokPixelId: "",
+
+  // Anti-robot Cloudflare Turnstile : clé du site (publique). Vide = pas d'anti-robot.
+  // La clé secrète va uniquement dans les Propriétés du script Google (TURNSTILE_SECRET).
+  turnstileSiteKey: "0x4AAAAAAGbNyVOFd6r6agzZ",
 
   // Galerie du haut : photos (ou vidéos), dans l'ordre d'affichage.
   // Ex : { image: "media/x.jpg" } ou { video: "media/x.mp4", poster: "media/x.jpg" }
@@ -788,6 +794,45 @@ var CONFIG = {
 
   /* ---------- début de commande (pixel) ---------- */
   var started = false;
+  /* ---------- anti-robot Cloudflare Turnstile ---------- */
+  // Invisible pour la cliente, sauf en cas de doute. Chargé seulement quand elle commence à remplir.
+  // S'il ne charge pas (réseau lent), la commande part quand même et arrive « À vérifier » dans le Sheet.
+  var ts = { id: null, token: "", loaded: false };
+  function loadTurnstile(){
+    if (!CONFIG.turnstileSiteKey || ts.loaded) return; ts.loaded = true;
+    window.onTurnstileReady = function(){
+      try {
+        ts.id = turnstile.render("#cfTs", {
+          sitekey: CONFIG.turnstileSiteKey, appearance: "interaction-only", language: "fr",
+          callback: function(t){ ts.token = t; },
+          "expired-callback": function(){ ts.token = ""; },
+          "error-callback": function(){ ts.token = ""; return true; }
+        });
+      } catch (err) {}
+    };
+    var sc = document.createElement("script");
+    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?onload=onTurnstileReady&render=explicit";
+    sc.async = true;
+    document.head.appendChild(sc);
+  }
+  // Attend le jeton 4 secondes au maximum, puis envoie quand même.
+  function getToken(){
+    if (!CONFIG.turnstileSiteKey) return Promise.resolve("");
+    return new Promise(function(done){
+      var n = 0;
+      (function check(){
+        if (ts.token || n++ >= 16) return done(ts.token);
+        setTimeout(check, 250);
+      })();
+    });
+  }
+  // Un jeton ne sert qu'une fois : on en redemande un après chaque envoi.
+  function resetToken(){
+    ts.token = "";
+    try { if (ts.id !== null) turnstile.reset(ts.id); } catch (err) {}
+  }
+  $("orderForm").addEventListener("focusin", loadTurnstile);
+
   $("orderForm").addEventListener("focusin", function(){
     if (started) return; started = true;
     track('InitiateCheckout', 'InitiateCheckout', Object.assign({ value: current().total }, baseEvt));
@@ -947,8 +992,9 @@ var CONFIG = {
     $("cta").disabled = true;
     $("sendErr").classList.remove("show");
 
+    getToken().then(function(token){
     var jobs = [];
-    if (CONFIG.sheetUrl) jobs.push(sendSheet(data));
+    if (CONFIG.sheetUrl) jobs.push(sendSheet(Object.assign({ cf_token: token }, data)));
     // La sauvegarde Netlify Forms n'existe que sur le site de secours Netlify.
     if (/\.netlify\.app$/.test(location.hostname)) {
       jobs.push(send("/", new URLSearchParams(Object.assign({ "form-name": "commande" }, data)), {
@@ -956,7 +1002,9 @@ var CONFIG = {
       }).then(function(r){ if (!r.ok) throw new Error("netlify " + r.status); }));
     }
 
-    Promise.allSettled(jobs).then(function(res){
+    return Promise.allSettled(jobs);
+    }).then(function(res){
+      resetToken();
       var success = res.some(function(r){ return r.status === "fulfilled"; });
       sending = false;
       $("cta").disabled = false;

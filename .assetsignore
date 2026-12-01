@@ -13,3 +13,4 @@ wrangler.toml
 node_modules
 package.json
 package-lock.json
+netlify.toml

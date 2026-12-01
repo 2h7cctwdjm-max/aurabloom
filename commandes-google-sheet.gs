@@ -35,12 +35,17 @@ var VILLE_GRATUITE = "Bamako"; // Ailleurs : frais annoncés par le livreur.
 
 // Limites contre les envois en masse. À remonter si tes ventes approchent ces chiffres.
 var MAX_PAR_NUMERO = 3;  // commandes par numéro sur 10 minutes
-var MAX_PAR_HEURE = 60;  // commandes au total par heure
+var MAX_PAR_HEURE = 60;  // au-delà, les commandes de l'heure arrivent en « À vérifier », sans notification
+var MAX_ABSOLU_HEURE = 500; // au-delà, refus (évite qu'une attaque remplisse le Sheet sans fin)
+var MAX_NON_VERIFIEES_HEURE = 100; // commandes sans anti-robot validé par heure, au-delà refus
+
+// Anti-robot Cloudflare Turnstile : clé secrète dans Propriétés du script, clé TURNSTILE_SECRET.
+// Tant qu'elle est absente, l'anti-robot est désactivé et tout fonctionne comme avant.
 
 var SHEET_NAME = "Commandes";
 var HEADERS = ["Date", "N° commande", "Nom", "Téléphone", "Ville", "Quartier", "Offre", "Quantité",
                "Sous-total", "Livraison", "Total", "Paiement", "Statut", "Source", "Campagne", "Note"];
-var STATUTS = ["Nouvelle", "Confirmée", "Expédiée", "Livrée", "Refusée", "Annulée", "Injoignable"];
+var STATUTS = ["Nouvelle", "À vérifier", "Confirmée", "Expédiée", "Livrée", "Refusée", "Annulée", "Injoignable"];
 
 function doPost(e) {
   var lock = LockService.getScriptLock();
@@ -55,26 +60,44 @@ function doPost(e) {
 
     var cache = CacheService.getScriptCache();
     // Même numéro de commande déjà reçu : la cliente a réessayé, on ne crée pas de doublon.
-    if (cache.get("id_" + c.order_id)) return ok_();
+    // Clé liée au téléphone : un inconnu ne peut pas « réserver » un numéro de commande à la place d'une cliente.
+    var cleId = "id_" + c.order_id + "_" + c.phone;
+    if (cache.get(cleId)) return ok_();
 
     if (compter_(cache, "tel_" + c.phone, 600) > MAX_PAR_NUMERO) return refus_("trop");
-    var heure = "h_" + Math.floor(Date.now() / 3600000);
-    var total = compter_(cache, heure, 3700);
-    if (total > MAX_PAR_HEURE) {
-      if (total === MAX_PAR_HEURE + 1) {
-        try { alerteTelegram_("⚠️ Plus de " + MAX_PAR_HEURE + " commandes en une heure : les suivantes sont refusées. Vérifie le Sheet."); }
+    var numHeure = Math.floor(Date.now() / 3600000);
+
+    // true = humain confirmé, false = anti-robot absent ou refusé, null = anti-robot pas configuré.
+    // Une commande non confirmée n'est jamais perdue (réseau lent possible) : elle arrive « À vérifier ».
+    var humain = verifierHumain_(p.cf_token);
+    if (humain === false) {
+      var nv = compter_(cache, "nv_" + numHeure, 3700);
+      if (nv > MAX_NON_VERIFIEES_HEURE) return refus_("trop");
+      if (nv === 10) {
+        try { alerteTelegram_("⚠️ 10 commandes sans anti-robot validé en une heure : elles sont dans le Sheet en « À vérifier ». Possible robot, vérifie avant d'appeler."); }
         catch (err) { console.error("Telegram : " + err); }
       }
-      return refus_("trop");
+    }
+
+    var total = humain === false ? 0 : compter_(cache, "h_" + numHeure, 3700);
+    if (total > MAX_ABSOLU_HEURE) return refus_("trop");
+    // Pic anormal : on n'en perd aucune (une vraie cliente peut être dans le lot), mais on les met à part.
+    var suspecte = humain === false || total > MAX_PAR_HEURE;
+    var note = humain === false ? "Anti-robot non validé" : suspecte ? "Arrivée pendant un pic anormal" : "";
+    if (total === MAX_PAR_HEURE + 1) {
+      try { alerteTelegram_("⚠️ Plus de " + MAX_PAR_HEURE + " commandes en une heure : les suivantes arrivent en « À vérifier » dans le Sheet, sans notification. Possible envoi en masse, vérifie avant d'appeler."); }
+      catch (err) { console.error("Telegram : " + err); }
     }
 
     var sh = sheet_();
     sh.appendRow([
       new Date(), c.order_id, clean_(c.name), "'" + c.phone, clean_(c.city), clean_(c.district),
-      clean_(c.offer), c.qty, c.subtotal, c.delivery, c.total, "Paiement à la livraison", "Nouvelle",
-      clean_(p.source), clean_(p.campaign), ""
+      clean_(c.offer), c.qty, c.subtotal, c.delivery, c.total, "Paiement à la livraison",
+      suspecte ? "À vérifier" : "Nouvelle",
+      clean_(p.source), clean_(p.campaign), note
     ]);
-    cache.put("id_" + c.order_id, "1", 21600);
+    cache.put(cleId, "1", 21600);
+    if (suspecte) return ok_();
 
     // Une notification qui échoue ne doit jamais bloquer l'enregistrement de la commande.
     c.source = p.source;
@@ -117,6 +140,22 @@ function verifier_(p) {
     order_id: order_id, phone: phone, name: name, district: district, city: city, offer: offer,
     qty: o.qty, subtotal: o.prix, delivery: gratuite ? 0 : "à confirmer", total: o.prix
   };
+}
+
+function verifierHumain_(token) {
+  var secret = prop_("TURNSTILE_SECRET");
+  if (!secret) return null;
+  token = String(token || "");
+  if (!token || token.length > 2048) return false;
+  try {
+    var r = UrlFetchApp.fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "post", payload: { secret: secret, response: token }, muteHttpExceptions: true
+    });
+    return JSON.parse(r.getContentText()).success === true;
+  } catch (err) {
+    console.error("Turnstile : " + err);
+    return false;
+  }
 }
 
 function texte_(v, max) {

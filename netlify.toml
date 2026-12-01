@@ -1,0 +1,8 @@
+# Site de secours Netlify : tout est renvoyé vers le site principal sur Cloudflare.
+# Fermeture des fichiers exposés (README, script) et du formulaire Netlify sans contrôle.
+# Ce fichier est ignoré par Cloudflare (voir .assetsignore).
+[[redirects]]
+  from = "/*"
+  to = "https://aurabloom.peaudor.workers.dev/:splat"
+  status = 301
+  force = true
