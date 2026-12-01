@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000" role="img" aria-label="Visuel provisoire : boîte de bandes Sourire V34 Aurabloom">
+  <!-- VISUEL PROVISOIRE : à remplacer par la vraie photo du produit (fournisseur ou Cheickna) -->
+  <rect width="900" height="1000" fill="#FBF4EA"/>
+  <circle cx="690" cy="250" r="260" fill="#C2502F" opacity=".14"/>
+  <circle cx="170" cy="820" r="200" fill="#C9992F" opacity=".16"/>
+  <!-- boîte -->
+  <g transform="translate(250 170) rotate(-6)">
+    <rect width="380" height="520" rx="34" fill="#3B1C26"/>
+    <rect x="0" y="380" width="380" height="140" rx="0" fill="#5A2A38"/>
+    <rect x="0" y="486" width="380" height="34" rx="0" fill="#5A2A38"/>
+    <text x="42" y="96" font-family="Bricolage Grotesque, Arial, sans-serif" font-weight="800" font-size="46" fill="#FCEBDD">aura<tspan fill="#F2C76B">bloom</tspan></text>
+    <text x="42" y="200" font-family="Bricolage Grotesque, Arial, sans-serif" font-weight="800" font-size="64" fill="#fff">Sourire</text>
+    <text x="42" y="276" font-family="Bricolage Grotesque, Arial, sans-serif" font-weight="800" font-size="88" fill="#B48CE0">V34</text>
+    <text x="42" y="330" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="700" font-size="24" fill="#E3C8B6">Bandes correctrices violettes</text>
+    <text x="42" y="448" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="26" fill="#F2C76B">Soin du sourire</text>
+  </g>
+  <!-- bandes -->
+  <g transform="translate(470 640) rotate(8)">
+    <rect width="330" height="78" rx="39" fill="#8E5BC7"/>
+    <rect x="14" y="12" width="302" height="54" rx="27" fill="#A77AD8"/>
+  </g>
+  <g transform="translate(420 760) rotate(-4)">
+    <rect width="330" height="78" rx="39" fill="#7B47B8"/>
+    <rect x="14" y="12" width="302" height="54" rx="27" fill="#9466CF"/>
+  </g>
+  <text x="450" y="960" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="700" font-size="22" fill="#6B5647" opacity=".8">Visuel provisoire</text>
+</svg>

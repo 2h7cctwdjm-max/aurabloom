@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 1000">
+<!-- ANIMATION PROVISOIRE Aurabloom : le violet atténue le jaune -->
+<defs><g id="t"><rect x="150" y="0" width="90" height="120" rx="34"/><rect x="250" y="-6" width="96" height="132" rx="36"/><rect x="356" y="-10" width="88" height="140" rx="34"/><rect x="454" y="-6" width="96" height="132" rx="36"/><rect x="560" y="0" width="90" height="120" rx="34"/></g><clipPath id="c"><use xlink:href="#t" transform="translate(0 520)"/></clipPath></defs>
+<rect width="800" height="1000" fill="#FBF4EA"/>
+<circle cx="400" cy="250" r="150" fill="none" stroke="#E8DFD3" stroke-width="44"/>
+<path d="M400 100 A150 150 0 0 1 550 250" fill="none" stroke="#F2C76B" stroke-width="44"/>
+<path d="M400 400 A150 150 0 0 1 250 250" fill="none" stroke="#8E5BC7" stroke-width="44"/>
+<path d="M250 250 A150 150 0 0 1 400 100" fill="none" stroke="#C2502F" stroke-width="44" opacity=".55"/>
+<path d="M550 250 A150 150 0 0 1 400 400" fill="none" stroke="#2F7D5B" stroke-width="44" opacity=".45"/>
+<path d="M470 180 L330 320" stroke="#3B1C26" stroke-width="6" stroke-dasharray="10 10" stroke-linecap="round"/>
+<text x="560" y="128" font-family="Arial,sans-serif" font-weight="800" font-size="34" fill="#A9781B">Jaune</text>
+<text x="128" y="400" font-family="Arial,sans-serif" font-weight="800" font-size="34" fill="#6A3BA6">Violet</text>
+<rect x="110" y="480" width="580" height="220" rx="110" fill="#C2502F" opacity=".18"/>
+<use xlink:href="#t" transform="translate(0 520)" fill="#F1E2A8">
+  <animate attributeName="fill" values="#F1E2A8;#F1E2A8;#FFFFFF;#FFFFFF;#F1E2A8" keyTimes="0;.3;.55;.85;1" dur="5s" repeatCount="indefinite"/>
+</use>
+<g clip-path="url(#c)"><rect x="-200" y="500" width="160" height="200" fill="#8E5BC7" opacity=".55">
+  <animate attributeName="x" values="-200;-200;840;840" keyTimes="0;.25;.55;1" dur="5s" repeatCount="indefinite"/>
+</rect></g>
+<text x="400" y="820" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="48" fill="#2A1C14">Le violet atténue</text>
+<text x="400" y="880" text-anchor="middle" font-family="Arial,sans-serif" font-weight="800" font-size="48" fill="#2A1C14">le reflet jaune</text>
+</svg>
