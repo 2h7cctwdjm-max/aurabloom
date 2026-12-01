@@ -29,9 +29,14 @@ var CATALOGUE = {
     "1 savon": { qty: 1, prix: 9900 },
     "2 savons": { qty: 2, prix: 18000 },
     "3 savons": { qty: 3, prix: 25500 }
+  },
+  "Bandes Sourire V34": { // prix confirmés, livraison gratuite partout
+    "1 boîte": { qty: 1, prix: 7500 },
+    "2 boîtes": { qty: 2, prix: 9900 }
   }
 };
 var VILLE_GRATUITE = "Bamako"; // Ailleurs : frais annoncés par le livreur.
+var LIVRAISON_GRATUITE_PARTOUT = ["Bandes Sourire V34"]; // produits livrés gratuitement dans toutes les villes
 
 // Limites contre les envois en masse. À remonter si tes ventes approchent ces chiffres.
 var MAX_PAR_NUMERO = 3;  // commandes par numéro sur 10 minutes
@@ -135,7 +140,7 @@ function verifier_(p) {
   var o = offres && Object.prototype.hasOwnProperty.call(offres, libelle) ? offres[libelle] : null;
   if (!o) return null;
 
-  var gratuite = city === VILLE_GRATUITE;
+  var gratuite = city === VILLE_GRATUITE || LIVRAISON_GRATUITE_PARTOUT.indexOf(produit) !== -1;
   return {
     order_id: order_id, phone: phone, name: name, district: district, city: city, offer: offer,
     qty: o.qty, subtotal: o.prix, delivery: gratuite ? 0 : "à confirmer", total: o.prix
