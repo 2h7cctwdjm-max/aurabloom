@@ -187,11 +187,38 @@ button,input,select{font:inherit;color:inherit}
 .promise .steps li::before{background:var(--gold);color:var(--ink)}
 .promise .steps span{color:#DCC2B0}
 
-.foot{margin-top:56px;background:var(--ink);color:#CDB9A6;padding:32px 16px 110px}
-.foot .in{max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;gap:16px 40px;justify-content:space-between}
-.foot .logo{font-size:20px}
-.foot p{font-size:14px;margin-top:6px;max-width:40ch}
-.foot a{color:#F2D9C4}
+/* ---------- pied de page (structure du pied Mykids : logo, Service client, Liens utiles, copyright) ---------- */
+.foot{margin-top:56px;background:var(--ink);color:#CDB9A6;padding:32px 0 110px;font-size:15px;line-height:1.6}
+.foot .in{max-width:1120px;margin:0 auto;padding:0 16px}
+.foot a{color:#F2D9C4;text-decoration:none}
+.foot a:hover{text-decoration:underline}
+.foot-top{display:grid;gap:4px;padding-bottom:28px}
+.foot-logo{display:flex;justify-content:center;padding-bottom:16px}
+.foot-logo .logo{font-size:28px}
+.acc{border-bottom:1px solid rgba(255,255,255,.2)}
+.foot-top .acc:last-child{border-bottom:0}
+.acc-t{display:flex;width:100%;align-items:center;justify-content:space-between;min-height:52px;padding:0;border:0;background:none;color:#F2D9C4;font:inherit;font-size:17px;text-align:left;cursor:pointer}
+.acc-t i{position:relative;width:12px;height:12px}
+.acc-t i::before,.acc-t i::after{content:"";position:absolute;left:0;top:5px;width:12px;height:1.5px;background:currentColor;transition:transform .2s}
+.acc-t i::after{transform:rotate(90deg)}
+.acc-t[aria-expanded="true"] i::after{transform:rotate(0)}
+.acc-c{display:none;margin:0;padding:0 0 16px;list-style:none}
+.acc-t[aria-expanded="true"]+.acc-c{display:block}
+.acc-c li,.acc-c p{margin:0;padding:0}
+.acc-c a{display:flex;align-items:center;gap:8px;min-height:44px}
+.acc-c svg{flex:none}
+.foot-bottom{border-top:1px solid rgba(255,255,255,.2);padding-top:22px;text-align:center;font-size:12px;line-height:1.8}
+.foot-bottom p{margin:0}
+@media (min-width:750px){
+  .foot-top{grid-template-columns:repeat(3,minmax(0,1fr));gap:32px}
+  .foot-logo{justify-content:flex-start;align-items:flex-start}
+  .acc{border:0}
+  .acc-t{pointer-events:none;min-height:0;margin-bottom:10px;font-size:18px}
+  .acc-t i{display:none}
+  .acc-c{display:block;padding:0}
+  .foot-bottom{text-align:right}
+}
+
 
 /* barre « Commander » collante */
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);
@@ -281,9 +308,6 @@ html.lock,html.lock body{overflow:hidden}
 .story-title::after{content:"";position:absolute;bottom:0;left:0;width:72px;height:5px;border-radius:3px;background:var(--gold)}
 .story-title + .zz{border-top:0}
 /* service client */
-.care{margin-top:10px}
-.care b{color:#F2D9C4}
-.care a{display:flex;align-items:center;gap:6px;min-height:44px;width:fit-content;font-weight:700;text-decoration:none}
 @media (min-width:640px){
   .order.pop{align-items:center;padding:24px}
   .pop-box{border-radius:20px;max-height:90vh}
@@ -308,26 +332,45 @@ html.lock,html.lock body{overflow:hidden}
 .sec .zz h2::after{content:"";position:absolute;left:0;bottom:0;width:90px;height:4px;border-radius:2px;background:var(--clay)}
 .zz .t{color:var(--ink);font-size:16px;line-height:1.7}
 .zz .t + .t{margin-top:10px}
-/* avis photos : carrousel, photo ronde, nom, badge, étoiles, texte */
-.avis{background:#fff;color:var(--ink);padding:40px 16px 24px}
+/* avis clients : même présentation que le thème Mykids (titre souligné, lien « Rédiger un avis », note globale, cartes à photo carrée, étoiles, nom, badge, « Voir plus », points et flèches) */
+.avis{background:#fff;color:var(--ink);padding:44px 16px 28px}
 .avis .wrap{max-width:1100px;margin:0 auto}
-.av-grid{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:0 -16px;padding:0 16px 8px;scroll-padding-left:16px}
-.av-grid::-webkit-scrollbar{display:none}
-.av-item{flex:0 0 85%;max-width:85%;scroll-snap-align:start;display:flex;gap:16px;align-items:flex-start}
-.av-photo{flex:0 0 96px;width:96px;height:96px;border-radius:50%;overflow:hidden;background:#F7EBD2;color:var(--plum);display:grid;place-items:center;font-family:"Bricolage Grotesque";font-weight:800;font-size:32px}
-.av-photo img{width:100%;height:100%;object-fit:cover}
-.av-body{flex:1;min-width:0;padding-top:4px}
-.av-top{display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap}
-.av-name{display:flex;align-items:center;gap:6px;font-weight:600;font-size:17px;line-height:1.3}
-.av-name svg{width:20px;height:20px;flex:0 0 20px}
+.av-head{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.av-title{position:relative;margin:0;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(26px,7vw,36px);line-height:1.1;letter-spacing:-.02em;padding-bottom:14px;color:var(--ink)}
+.av-title::after{content:"";position:absolute;left:0;bottom:0;width:72px;height:5px;border-radius:3px;background:var(--gold)}
+.av-write{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-weight:700;font-size:16px;color:var(--clay-d);text-decoration:none}
+.av-write span{font-size:22px;font-weight:400;line-height:1}
+.av-sum{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:6px 0 0;font-size:15px;color:var(--ink2)}
+.av-sum b{color:var(--ink);font-size:18px}
+.av-empty{margin:14px 0 0;font-size:15px;line-height:1.6;color:var(--ink2);max-width:520px}
 .av-stars{display:flex;gap:2px}
 .av-stars svg{width:20px;height:20px}
-.av-text{margin-top:6px;font-size:15px;line-height:1.5}
+.av-track{--gap:14px;display:flex;gap:var(--gap);margin:18px -16px 0;padding:0 16px 6px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-padding-left:16px}
+.av-track::-webkit-scrollbar{display:none}
+.av-card{flex:0 0 78%;max-width:78%;scroll-snap-align:start;align-self:flex-start;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden;padding-bottom:16px}
+.av-card>:not(.av-photo){margin-left:16px;margin-right:16px}
+.av-photo{aspect-ratio:1/1;margin-bottom:12px;overflow:hidden;background:#F7EBD2}
+.av-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.av-card:not(.has-photo){padding-top:16px}
+.av-who{display:flex;align-items:center;gap:6px;margin-top:6px;font-weight:600;font-size:16px;line-height:1.3}
+.av-who svg{width:20px;height:20px;flex:0 0 20px}
+.av-t{margin:6px 16px 0;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:18px;line-height:1.3}
+.av-text{margin-top:8px;font-size:15px;line-height:1.55}
+.av-text.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.av-more{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--clay-d);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.av-more[hidden],.av-nav[hidden]{display:none}
+.av-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.av-dots{display:flex;gap:2px}
+.av-dots button{width:32px;height:44px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer}
+.av-dots button::before{content:"";width:8px;height:8px;border-radius:50%;background:#D9CFC2;transition:background .2s}
+.av-dots button[aria-current="true"]::before{background:var(--clay)}
+.av-arrows{display:flex;gap:8px}
+.av-arr{width:44px;height:44px;border-radius:50%;border:0;background:var(--clay);color:#fff;display:grid;place-items:center;cursor:pointer}
+.av-arr svg{width:20px;height:20px}
 @media (min-width:750px){
-  .av-grid{margin:0;padding:0 0 8px;scroll-padding-left:0}
-  .av-item{flex:0 0 42%;max-width:42%}
-  .av-photo{flex-basis:110px;width:110px;height:110px}
-  .av-text{font-size:16px}
+  .av-head{flex-direction:row;align-items:flex-end;justify-content:space-between}
+  .av-track{margin:18px 0 0;padding:0 0 6px;scroll-padding-left:0}
+  .av-card{flex-basis:calc((100% - 2 * var(--gap)) / 3);max-width:none}
 }
 /* « Achetez maintenant » tient dans la barre du bas sur petit téléphone */
 @media (max-width:400px){
@@ -485,7 +528,8 @@ html.lock,html.lock body{overflow:hidden}
     </div>
   </section>
 
-  <section class="promise">
+  <!-- Section « Tu commandes, on livre, tu paies » masquée (demande de Cheickna, 2026-12-07). Pour la réafficher : retire l'attribut hidden. -->
+  <section class=\"promise\" hidden>
     <div class="in">
       <h2>Tu commandes, on livre, tu paies</h2>
       <ol class="steps">
@@ -496,9 +540,24 @@ html.lock,html.lock body{overflow:hidden}
     </div>
   </section>
 
-  <!-- Avis photos : reste caché tant que CONFIG.reviews est vide -->
+  <!-- Avis clients (présentation du thème Mykids). Reste caché tant que CONFIG.reviews est vide, sauf si CONFIG.reviewsShowEmpty est true. -->
   <section class="avis" id="avis" aria-label="Avis clients" hidden>
-    <div class="wrap"><div class="av-grid" id="avGrid"></div></div>
+    <div class="wrap">
+      <div class="av-head">
+        <h2 class="av-title">Avis clients</h2>
+        <a class="av-write" id="avWrite" href="#" target="_blank" rel="noopener" hidden>Rédiger un avis <span aria-hidden="true">+</span></a>
+      </div>
+      <p class="av-sum" id="avSum" hidden></p>
+      <p class="av-empty" id="avEmpty" hidden></p>
+      <div class="av-track" id="avGrid" tabindex="0"></div>
+      <div class="av-nav" id="avNav" hidden>
+        <div class="av-dots" id="avDots"></div>
+        <div class="av-arrows">
+          <button type="button" class="av-arr" id="avPrev" aria-label="Avis précédent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="av-arr" id="avNext" aria-label="Avis suivant"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- Masqué comme sur Mykids. Retire « hidden » pour le réafficher. -->
@@ -523,16 +582,32 @@ html.lock,html.lock body{overflow:hidden}
 
 <footer class="foot">
   <div class="in">
-    <div>
-      <a class="logo" href="/produits/">aura<span>bloom</span></a>
-      <p>Produits beauté et tendance, livrés au Mali. Tu paies à la réception.</p>
+    <div class="foot-top">
+      <div class="foot-logo"><a class="logo" href="/produits/" aria-label="Aurabloom, accueil">aura<span>bloom</span></a></div>
+      <div class="acc">
+        <button type="button" class="acc-t" aria-expanded="false">Service client<i aria-hidden="true"></i></button>
+        <ul class="acc-c">
+          <li><a href="tel:+22369393967"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z" fill="currentColor"/></svg>+223 69 39 39 67</a></li>
+        </ul>
+      </div>
+      <div class="acc">
+        <button type="button" class="acc-t" aria-expanded="false">Liens utiles<i aria-hidden="true"></i></button>
+        <ul class="acc-c">
+          <li><a href="/produits/">Nos produits</a></li>
+          <li><a href="/">Correcteur V34</a></li>
+          <li><a href="/bandes/">Bandes Sourire V34</a></li>
+          <li hidden><a href="/huile/">Huile de Chébé</a></li>
+          <li hidden><a href="/savon/">Savon au Curcuma</a></li>
+        </ul>
+      </div>
     </div>
-    <div>
-      <p id="contactLine"></p>
-      <p class="care" id="careLine"></p>
-    </div>
+    <div class="foot-bottom"><p><small>&copy; 2026, <a href="/produits/">Aurabloom</a>. Produits beauté et tendance, livrés au Mali. Tu paies à la réception.</small></p></div>
   </div>
 </footer>
+<script>
+/* Pied de page : menus Service client et Liens utiles (ouverts d'un appui sur téléphone) */
+(function(){document.querySelectorAll(".foot .acc-t").forEach(function(b){b.addEventListener("click",function(){b.setAttribute("aria-expanded",b.getAttribute("aria-expanded")==="true"?"false":"true");});});})();
+</script>
 
 <div class="bar" id="bar" aria-hidden="true">
   <div class="in">
@@ -618,9 +693,12 @@ var CONFIG = {
   contactWhatsapp: "22369393967",
 
   // Avis clients, seulement de vrais avis. Vide = la section reste cachée.
-  // Ex : { photo: "media/avis-1.jpg", name: "Prénom Nom", rating: 5, verified: true, text: "Son avis" }
-  // verified: true uniquement pour un achat réel confirmé. photo est facultatif.
+  // Ex : { photo: "media/avis-1.jpg", name: "Prénom Nom", rating: 5, verified: true, title: "Titre court", text: "Son avis" }
+  // verified: true uniquement pour un achat réel confirmé. photo et title sont facultatifs.
+  // La note globale (ex. 4,8 sur 5) se calcule toute seule à partir des avis saisis.
   reviews: [],
+  // true = affiche la section même sans avis, avec le lien « Rédiger un avis » (WhatsApp). false = cachée tant que reviews est vide.
+  reviewsShowEmpty: false,
 
   // Service client en bas de page. Vide = rien. careHours : horaires, ex "Lundi au samedi, de 8 h à 18 h".
   carePhone: "+223 69 39 39 67",
@@ -876,54 +954,107 @@ var CONFIG = {
   // Lien direct vers le formulaire (ex : pub avec #order) : on ouvre la fenêtre
   if (location.hash === "#order") openOrder();
 
-  /* ---------- contact discret ---------- */
-  if (CONFIG.contactWhatsapp) {
-    $("contactLine").innerHTML = 'Une question ? <a href="https://wa.me/' + CONFIG.contactWhatsapp + '" target="_blank" rel="noopener">Écris-nous sur WhatsApp</a>';
-  }
-  if (CONFIG.carePhone) {
-    var care = $("careLine");
-    var b = document.createElement("b");
-    b.textContent = "Service client" + (CONFIG.careHours ? " : " + CONFIG.careHours : "");
-    var a = document.createElement("a");
-    a.href = "tel:" + CONFIG.carePhone.replace(/\s/g, "");
-    a.textContent = "Appelle-nous au " + CONFIG.carePhone;
-    care.appendChild(b); care.appendChild(a);
-  }
+  /* contact : maintenant dans le pied de page (statique) */
 
-  /* ---------- avis photos ---------- */
-  if (CONFIG.reviews && CONFIG.reviews.length) {
-    var avGrid = $("avGrid");
+  /* ---------- avis clients (présentation Mykids) ---------- */
+  (function(){
+    var list = CONFIG.reviews || [];
+    var showEmpty = !!CONFIG.reviewsShowEmpty;
+    if (!list.length && !showEmpty) return;
+    var grid = $("avGrid"), sec = $("avis");
     var starPath = "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z";
-    CONFIG.reviews.forEach(function(r){
-      var item = document.createElement("div"); item.className = "av-item";
-      var ph = document.createElement("div"); ph.className = "av-photo";
-      if (r.photo) { var im = document.createElement("img"); im.src = r.photo; im.alt = r.name; im.loading = "lazy"; ph.appendChild(im); }
-      else ph.textContent = String(r.name || "").charAt(0);
-      var body = document.createElement("div"); body.className = "av-body";
-      var top = document.createElement("div"); top.className = "av-top";
-      var nm = document.createElement("span"); nm.className = "av-name"; nm.textContent = r.name;
-      if (r.verified) nm.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" role="img" aria-label="Achat vérifié"><circle cx="12" cy="12" r="11" fill="#2F7D5B"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      var st = document.createElement("span"); st.className = "av-stars"; st.setAttribute("aria-label", r.rating + " sur 5");
-      for (var i = 1; i <= 5; i++) st.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="' + (i <= r.rating ? "#C9992F" : "#D9D9D9") + '" d="' + starPath + '"/></svg>');
-      top.appendChild(nm); top.appendChild(st); body.appendChild(top);
-      if (r.text) { var tx = document.createElement("p"); tx.className = "av-text"; tx.textContent = "“" + r.text + "”"; body.appendChild(tx); }
-      item.appendChild(ph); item.appendChild(body); avGrid.appendChild(item);
-    });
-    $("avis").hidden = false;
-    // Défilement automatique toutes les 3 secondes, en pause quand la cliente touche le carrousel
-    if (!reduceMotion) {
-      var avPause = false, avTimer;
-      var avNext = function(){
-        if (avPause || avGrid.scrollWidth <= avGrid.clientWidth + 5) return;
-        var w = avGrid.children[0].offsetWidth + 14, m = avGrid.scrollWidth - avGrid.clientWidth;
-        avGrid.scrollTo({ left: avGrid.scrollLeft >= m - 5 ? 0 : Math.min(avGrid.scrollLeft + w, m), behavior: "smooth" });
-      };
-      var avStart = function(){ clearInterval(avTimer); avTimer = setInterval(avNext, 3000); };
-      ["touchstart","mousedown"].forEach(function(ev){ avGrid.addEventListener(ev, function(){ avPause = true; }, { passive: true }); });
-      ["touchend","mouseup"].forEach(function(ev){ avGrid.addEventListener(ev, function(){ setTimeout(function(){ avPause = false; avStart(); }, 3000); }, { passive: true }); });
-      avStart();
+    function stars(n, cls){
+      var s = document.createElement("span"); s.className = cls || "av-stars";
+      s.setAttribute("role", "img"); s.setAttribute("aria-label", n + " sur 5");
+      for (var i = 1; i <= 5; i++) s.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="' + (i <= Math.round(n) ? "#C9992F" : "#D9D9D9") + '" d="' + starPath + '"/></svg>');
+      return s;
     }
-  }
+    // Lien « Rédiger un avis » par WhatsApp
+    if (CONFIG.contactWhatsapp) {
+      var w = $("avWrite");
+      w.href = "https://wa.me/" + String(CONFIG.contactWhatsapp).replace(/\D/g, "") + "?text=" + encodeURIComponent("Bonjour, je veux donner mon avis sur : " + CONFIG.productName);
+      w.hidden = false;
+    }
+    if (!list.length) {
+      var em = $("avEmpty");
+      em.textContent = CONFIG.reviewsEmptyText || "Tu as déjà essayé ce produit ? Écris-nous ton avis sur WhatsApp.";
+      em.hidden = false;
+      sec.hidden = false;
+      return;
+    }
+    // Note globale calculée à partir des vrais avis saisis
+    var total = 0; list.forEach(function(r){ total += Number(r.rating) || 5; });
+    var avg = total / list.length;
+    var sum = $("avSum");
+    sum.appendChild(stars(avg));
+    sum.insertAdjacentHTML("beforeend", "<span><b>" + avg.toFixed(1).replace(".", ",") + "</b> sur 5 · " + list.length + " avis" + "</span>");
+    sum.hidden = false;
+    var cards = [];
+    list.forEach(function(r){
+      var c = document.createElement("article"); c.className = "av-card" + (r.photo ? " has-photo" : "");
+      if (r.photo) {
+        var ph = document.createElement("div"); ph.className = "av-photo";
+        var im = document.createElement("img"); im.src = r.photo; im.alt = r.name || "Photo de cliente"; im.loading = "lazy"; im.width = 600; im.height = 600;
+        ph.appendChild(im); c.appendChild(ph);
+      }
+      c.appendChild(stars(Number(r.rating) || 5));
+      var who = document.createElement("p"); who.className = "av-who";
+      var nm = document.createElement("span"); nm.textContent = r.name || ""; who.appendChild(nm);
+      if (r.verified) who.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" role="img" aria-label="Achat vérifié"><circle cx="12" cy="12" r="11" fill="#2F7D5B"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      c.appendChild(who);
+      if (r.title) { var t = document.createElement("h3"); t.className = "av-t"; t.textContent = r.title; c.appendChild(t); }
+      if (r.text) {
+        var tx = document.createElement("p"); tx.className = "av-text clamp"; tx.textContent = r.text; c.appendChild(tx);
+        var more = document.createElement("button"); more.type = "button"; more.className = "av-more"; more.textContent = "Voir plus"; more.hidden = true; more.setAttribute("aria-expanded", "false");
+        more.addEventListener("click", function(){
+          var open = tx.classList.toggle("clamp") === false;
+          more.setAttribute("aria-expanded", open); more.textContent = open ? "Voir moins" : "Voir plus";
+        });
+        c.appendChild(more);
+        c._tx = tx; c._more = more;
+      }
+      grid.appendChild(c); cards.push(c);
+    });
+    sec.hidden = false;
+    // « Voir plus » seulement si le texte est vraiment coupé
+    var checkMore = function(){ cards.forEach(function(c){ if (c._tx && c._tx.classList.contains("clamp")) c._more.hidden = !(c._tx.scrollHeight > c._tx.clientHeight + 2); }); };
+    checkMore(); window.addEventListener("load", checkMore); window.addEventListener("resize", checkMore);
+    // Flèches et points
+    var nav = $("avNav"), dots = $("avDots");
+    var step = function(){ return cards[0].getBoundingClientRect().width + 14; };
+    var perView = function(){ return Math.max(1, Math.round(grid.clientWidth / step())); };
+    $("avPrev").addEventListener("click", function(){ grid.scrollBy({ left: -step(), behavior: "smooth" }); });
+    $("avNext").addEventListener("click", function(){ grid.scrollBy({ left: step(), behavior: "smooth" }); });
+    var buildDots = function(){
+      var pages = Math.ceil(cards.length / perView());
+      dots.innerHTML = ""; nav.hidden = grid.scrollWidth <= grid.clientWidth + 5 || pages < 2;
+      for (var i = 0; i < pages; i++) {
+        var d = document.createElement("button"); d.type = "button"; d.setAttribute("aria-label", "Avis, page " + (i + 1));
+        d.addEventListener("click", (function(p){ return function(){ grid.scrollTo({ left: p * perView() * step(), behavior: "smooth" }); }; })(i));
+        dots.appendChild(d);
+      }
+      syncDots();
+    };
+    var syncDots = function(){
+      var m = grid.scrollWidth - grid.clientWidth, pages = dots.children.length;
+      var p = m <= 0 ? 0 : Math.round(grid.scrollLeft / m * (pages - 1));
+      Array.prototype.forEach.call(dots.children, function(b, i){ b.setAttribute("aria-current", i === p ? "true" : "false"); });
+    };
+    grid.addEventListener("scroll", function(){ window.requestAnimationFrame(syncDots); }, { passive: true });
+    window.addEventListener("resize", buildDots); buildDots();
+    // Défilement lent (5 s), arrêté dès que la cliente touche, et seulement quand la section est à l'écran
+    if (!reduceMotion && cards.length > 1 && "IntersectionObserver" in window) {
+      var paused = false, visible = false, timer;
+      var auto = function(){
+        if (paused || !visible || nav.hidden) return;
+        var m = grid.scrollWidth - grid.clientWidth;
+        grid.scrollTo({ left: grid.scrollLeft >= m - 5 ? 0 : Math.min(grid.scrollLeft + step(), m), behavior: "smooth" });
+      };
+      new IntersectionObserver(function(es){ visible = es[0].isIntersecting; }, { threshold: 0.4 }).observe(sec);
+      ["touchstart","mousedown","focusin"].forEach(function(ev){ grid.addEventListener(ev, function(){ paused = true; }, { passive: true }); });
+      timer = setInterval(auto, 5000);
+    }
+  })();
 
   /* ---------- validation + envoi ---------- */
   function cleanPhone(v){
